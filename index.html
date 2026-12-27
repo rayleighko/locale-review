@@ -1,22 +1,28 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src https://oddhatch-locale-metrics.tiny-isle-1202.chatgpt.site;base-uri 'none';form-action 'none'">
 <title>Locale Review · Oddhatch</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#1a302f;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}main,nav{max-width:1130px;margin:auto;padding:0 24px}header{border-bottom:1px solid #dbdfd8;background:#fffefa}nav,.line,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{height:68px}b.brand{letter-spacing:-.6px;font-size:20px}.logo{background:#153e39;color:#bef2bb;padding:4px 10px;border-radius:10px;font-weight:900;font-size:20px}.right{margin-left:auto}button,input,textarea,select{font:inherit;color:inherit}button,select,input{border:1px solid #cdd6cf;border-radius:9px;background:white;padding:9px 14px}button{cursor:pointer;font-weight:600}button:hover{border-color:#176c59;background:#e4f3e9}.primary,.primary:hover{background:#115747;color:white;border-color:#115747}.primary:hover{background:#18735b}button:disabled{opacity:.48;cursor:default}h1{font-size:clamp(26px,4vw,41px);line-height:1.23;letter-spacing:-1.6px;margin:9px 0}h2{font-size:20px;letter-spacing:-.5px;margin:0}p{margin:7px 0 16px;color:#526764}small,.meta{font-size:13px;color:#576d68}.intro{margin:30px 0 22px}.tag{background:#deece3;color:#145541;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:700}.files,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.files button{text-align:left;padding:17px;border-radius:14px}.files span{display:block;font-weight:400;color:#597069;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;margin-top:6px}.files button:before{content:attr(data-step);display:inline-block;font-size:12px;color:#166047;background:#e3f1e6;padding:1px 6px;margin-right:8px;border-radius:5px}.files button:after{content:'↑';float:right;margin-top:-40px;color:#24745f}section{margin-top:18px;background:#fffefa;border:1px solid #dae0d9;border-radius:16px;padding:20px}#stats{margin:15px 0;display:flex;gap:8px;flex-wrap:wrap}#stats button{font-size:14px;font-weight:500;padding:7px 12px}#stats .active{background:#153e39;color:white}article{padding:16px 0;border-top:1px solid #e3e8e4}code{font-size:14px;overflow-wrap:anywhere;font-weight:700}.grid{margin-top:12px}.value,textarea{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:8px;min-height:66px;margin:4px 0 0;background:#f3f4ef;word-break:normal}.new{background:#e9f5eb}textarea{display:block;resize:vertical;width:100%;border:1px solid #adbbb4;background:white;line-height:1.45}label{display:block;min-width:0}.warn{color:#913c1b;background:#ffebda}.actions{margin-top:12px}.foot{padding:20px 0 36px;color:#637772;font-size:13px}#status{color:#974216;font-size:14px;margin-top:8px;overflow-wrap:anywhere}dialog{border:none;border-radius:16px;padding:22px;width:min(630px,94vw);color:inherit}dialog::backdrop{background:#0b292999}dialog textarea{height:31vh;font:13px/1.5 monospace}#search{min-width:0;width:180px;padding:7px 10px}#lang{padding:5px 10px}button:focus-visible,textarea:focus,input:focus{outline:3px solid #85ccb5}#target{width:120px;padding:6px}#err{color:#a33;overflow-wrap:anywhere}
 @media(max-width:720px){main,nav{padding:0 14px}.grid,.files{grid-template-columns:1fr;gap:8px}.intro{margin:20px 0 14px}section{padding:14px}.files button{padding:11px}.files span{margin-top:3px}.right{margin-left:0}#lang{margin-left:auto}.value{min-height:36px}nav .meta{display:none}#search{width:100%}.actions button{font-size:14px}code{width:100%}}
+
+#usage{margin:0 0 16px;padding:12px 16px;background:#eef4ef;border-radius:12px;color:#294f46}
+#usage p{font-size:.92rem;line-height:1.55;margin:4px 0 10px}
+#usage button{font-size:.88rem;padding:7px 12px}
+#usage[hidden],#disk[hidden]{display:none}
 </style>
 <header><nav><span class="logo">≋</span><b class="brand">Locale Review</b><small>by Oddhatch</small><span class="right meta" id="privacy"></span><button id="lang">English</button></nav></header>
 <main>
 <div class="intro"><div class="line"><span class="tag" id="mode"></span><small>i18next · JSON</small></div><h1 id="title"></h1><p id="desc"></p></div>
+<aside id="usage" hidden><div class="line"><strong id="question"></strong><button id="allow" class="right"></button><button id="decline"></button></div><p id="notice"></p></aside>
 <div class="files" id="files"></div>
 <div class="actions"><button id="blank"></button><button id="demo"></button><label class="right"><small id="tl"></small> <input id="target" value="ko" maxlength="48"></label></div>
 <div id="status" role="status"></div>
 <section><div class="line"><h2 id="heading"></h2><span id="progress" class="meta"></span><input type="search" id="search" class="right"></div>
 <div id="stats"></div><div id="rows"></div><div class="line" id="pager"></div></section>
-<section><h2 id="handoff"></h2><p id="explain"></p><div class="actions"><button id="request"></button><button id="patch"></button><button class="primary right" id="save"></button></div></section>
-<section><h2 id="ask"></h2><p id="offer"></p><a id="feedback" target="_blank" rel="noopener noreferrer"></a></section><div class="foot" id="foot"></div>
+<section><h2 id="handoff"></h2><p id="explain"></p><div class="actions"><button id="request"></button><button id="patch"></button><button class="right" id="save"></button><button class="primary" id="disk" hidden></button></div></section>
+<section><h2 id="ask"></h2><p id="offer"></p><a id="feedback" target="_blank" rel="noopener noreferrer"></a></section><button id="prefs"></button><div class="foot" id="foot"></div>
 <dialog id="modal"><h2 id="mt"></h2><p id="md"></p><textarea id="payload" spellcheck="false" aria-label="JSON"></textarea><div id="err" role="alert"></div><div class="actions"><button id="close"></button><button id="go" class="primary right"></button></div></dialog>
 </main>
 <script>
@@ -69,9 +75,55 @@ function upload(i){const f=document.createElement('input');f.type='file';f.accep
  let file=f.files[0];if(!file)return;if(file.size>3000000)throw Error('Max 3 MB');let data=parse(await file.text());
  if(!confirmLoss())return;if(sample){dirty=false;start(false)};files[i]=data;names[i]=file.name;
  if(i===2&&!$('target').value)$('target').value=file.name.split('.')[0].slice(0,40);
- $('status').textContent='';resetWork()
+ $('status').textContent='';resetWork();progress()
  }catch(e){$('status').textContent=e.message}};f.click()}
+const key='oddhatch.locale.v1', endpoint='https://oddhatch-locale-metrics.tiny-isle-1202.chatgpt.site/v1';
+const online=location.origin==='https://rayleighko.github.io' && location.pathname.startsWith('/locale-review/');
+let choice=null, editing=false;
+const sent=new Set();
+function loadChoice(){
+ try{
+  const p=JSON.parse(localStorage.getItem(key));
+  return p?.expires>Date.now()?p:null
+ }catch{return null}
+}
+function report(stage){
+ if(!online || !choice?.id || loadChoice()?.id!==choice.id)return;
+ const tag=stage+Math.floor((Date.now()+32400000)/86400000);
+ if(sent.has(tag))return;
+ sent.add(tag);
+ fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',keepalive:true,
+   body:choice.id+' '+stage}).then(r=>{if(r.status!==204)sent.delete(tag)}).catch(()=>sent.delete(tag))
+}
+function ownFiles(){
+ return !sample && files.every(Boolean) && items.length>0 &&
+  !files.slice(0,2).every((f,i)=>JSON.stringify(flat(f).sort())===JSON.stringify(flat(example[i]).sort()))
+}
+function progress(){
+ if(ownFiles()){
+  report('review');
+  if(items.every(r=>r.kind===4))report('ready')
+ }
+}
+function privacyUI(){
+ $('prefs').hidden=!online;
+ $('usage').hidden=!online||!!choice&&!editing;
+ text('prefs',choice?.id?'사용 통계 설정 · 켜짐':'사용 통계 설정 · 꺼짐',choice?.id?'Usage settings · On':'Usage settings · Off');
+ text('question','사용 통계를 공유할까요?','Share usage statistics?');
+ text('notice','선택 사항입니다. 방문·예제 사용·파일 검사·완료·다운로드·저장 여부와 재사용 집계용 30일 임의 ID만 전송합니다. 파일명과 내용은 보내지 않습니다. 아래 설정에서 언제든 끌 수 있어요.','Optional. Sends daily steps (visit, sample, file check, ready, download, save) with a random 30-day browser ID to measure repeat use. No filenames or file contents. Change your choice below anytime.');
+ text('allow','허용','Allow');text('decline',choice?.id?'끄기':'거절',choice?.id?'Turn off':'Decline');
+}
+function consent(yes){
+ choice={id:yes?(choice?.id||crypto.randomUUID()):null,expires:Date.now()+2592000000};
+ try{localStorage.setItem(key,JSON.stringify(choice))}catch{choice={id:null}}
+ sent.clear(); editing=false;privacyUI();report('visit');progress()
+}
+$('allow').onclick=()=>consent(true);$('decline').onclick=()=>consent(false);
+$('prefs').onclick=()=>{editing=!editing;privacyUI();if(editing)$('usage').scrollIntoView({block:'center'})};
+if(online)choice=loadChoice();
 function render(){
+ privacyUI();text('disk','다른 이름으로 저장','Save as…');
+ $('disk').hidden=typeof window.showSaveFilePicker!=='function';
  document.documentElement.lang=en?'en':'ko';
  text('ask','다음 릴리스에도 쓰시겠어요?','Would you use this again?');
  text('offer','여러 언어를 한 번에 검토하는 기능을 19달러 일회 구매로 검토 중입니다. 아직 판매하지 않아요. 공개 답변에는 파일이나 민감한 정보를 넣지 마세요.','We’re considering a one-time $19 batch edition for multiple languages. No purchase or commitment. Feedback is public. Please leave out files and confidential details.');
@@ -94,7 +146,7 @@ function draw(){
  const labels=en?['Pending','Missing','Variables','Changed','Ready','Edited']:['검토 필요','누락','변수 오류','원문 변경','검사 통과','수정 중'];
  $('progress').textContent=items.length?(items.length-pending.length)+' / '+items.length:'';
  $('stats').replaceChildren(...labels.map((l,i)=>btn(l+' '+(i?items.filter(r=>r.kind===i).length:pending.length),()=>{filter=i;page=0;draw()},filter===i?'active':'')));
- for(let id of ['request','patch'])$(id).disabled=!pending.length;$('save').disabled=!items.length||pending.length>0;
+ for(let id of ['request','patch'])$(id).disabled=!pending.length;$('disk').disabled=$('save').disabled=!items.length||pending.length>0;
  const list=items.filter(r=>(filter?r.kind===filter:r.kind!==4)&&[r.id,r.src,r.v,r.old].some(v=>v?.toLowerCase().includes(q)));
  let rows=$('rows');rows.replaceChildren();page=Math.min(page,Math.max(0,Math.ceil(list.length/15)-1));
  if(!list.length)rows.append(node('p',!items.length?t('문자열이 있는 JSON 파일 3개를 선택하세요.','Select three JSON files with strings.'):!pending.length&&!filter?t('검토를 마쳤습니다. 번역 JSON을 저장하세요.','Queue clear. Save your translation JSON.'):t('해당 항목이 없습니다.','No matches.')));
@@ -104,9 +156,9 @@ function draw(){
  let vals=[r.old??'—',r.src,r.v??''];[t('이전 원문','Before'),t('새 원문','Now'),t('번역','Translation')].forEach((l,i)=>{let c=node('label','');c.append(node('small',l));if(i===2){ta.value=vals[i];ta.placeholder=t('번역 입력','Enter translation');c.append(ta)}else c.append(node('div',vals[i],i?'value new':'value'));g.append(c)});
  let hint=node('small',''),ok=btn(t('확인','Approve'),()=>{if(!ta.value.trim()||!match(r.src,ta.value))return;
  if(r.old!==undefined&&r.old!==r.src&&ta.value===get(files[2],r.p)&&!confirm(t('원문이 바뀌었지만 번역은 이전과 같습니다. 그대로 사용할까요?','The source changed. Keep the old translation unchanged?')))return;
- set(work,r.p,ta.value);draft.delete(r.id);done.add(r.id);dirty=true;draw()});
+ set(work,r.p,ta.value);draft.delete(r.id);done.add(r.id);dirty=true;draw();if(sample)report('sample');else progress()});
  function valid(){ok.disabled=!ta.value.trim()||!match(r.src,ta.value);hint.textContent=ok.disabled?(vars(r.src).length?t('필수 변수: ','Required: ')+vars(r.src).map(x=>'{{'+x+'}}').join(' '):t('빈 값이나 추가 변수를 확인하세요.','Check empty text or extra tokens.')):''}
- ta.oninput=()=>{set(work,r.p,ta.value);draft.add(r.id);done.delete(r.id);dirty=true;$('save').disabled=true;valid()};valid();actions.append(hint);ok.className='right';actions.append(ok);a.append(head,g,actions);rows.append(a)
+ ta.oninput=()=>{set(work,r.p,ta.value);draft.add(r.id);done.delete(r.id);dirty=true;$('disk').disabled=$('save').disabled=true;valid()};valid();actions.append(hint);ok.className='right';actions.append(ok);a.append(head,g,actions);rows.append(a)
  }
  $('pager').replaceChildren();if(list.length>15){let prev=btn('←',()=>{page--;draw()}),next=btn('→',()=>{page++;draw()});prev.disabled=!page;next.disabled=(page+1)*15>=list.length;$('pager').append(prev,node('small',(page+1)+' / '+Math.ceil(list.length/15)),next)}
 }
@@ -134,12 +186,21 @@ function handoff(edit){
  $('modal').showModal();payload.focus();payload.select()
 }
 $('close').onclick=()=>$('modal').close();$('request').onclick=()=>handoff(false);$('patch').onclick=()=>handoff(true);
-$('save').onclick=()=>{scan();if(!items.length||items.some(r=>r.kind!==4)){draw();return}
+async function exportResult(disk){scan();if(!items.length||items.some(r=>r.kind!==4)){draw();return}
  let removed=flat(files[2]).filter(([p])=>typeof get(files[1],p)!=='string').length;
  if(removed&&!confirm(t('새 원문에 없는 키 '+removed+'개가 제외됩니다. 계속할까요?',removed+' obsolete keys will be omitted. Continue?')))return;
- download((sample?'sample-':'')+($('target').value.replace(/[^a-zA-Z0-9_-]/g,'')||'translation')+'.reviewed.json',JSON.stringify(work,null,2)+'\n')
+ const name=(sample?'sample-':'')+($('target').value.replace(/[^a-zA-Z0-9_-]/g,'')||'translation')+'.reviewed.json';
+ const data=JSON.stringify(work,null,2)+'\n', real=ownFiles();
+ if(!disk){download(name,data);report(real?'download':'sample');return}
+ try{
+   const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:'JSON',accept:{'application/json':['.json']}}]});
+   const out=await h.createWritable();await out.write(data);await out.close();
+   report(real?'saved':'sample');text('status','파일을 저장했습니다.','File saved.');
+ }catch(e){if(e.name!=='AbortError')text('status','저장하지 못했습니다. JSON 다운로드를 사용하세요.','Could not save. Try the JSON download.')}
+
 };
+$('save').onclick=()=>exportResult(false);$('disk').onclick=()=>exportResult(true);
 $('demo').onclick=()=>start(true);$('blank').onclick=()=>start(false);$('lang').onclick=()=>{en=!en;render()};$('search').oninput=()=>{page=0;draw()};
-start(true)
+start(true);report('visit')
 </script></html>
 
