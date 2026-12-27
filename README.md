@@ -8,6 +8,10 @@ A shipping threshold changed from $50 to $80. The translation still says $50. Co
 2. For your project, choose Start over. Load your old source, new source and previous translation. Check the target language.
 3. Edit inline or export a brief for a translation tool you trust. Check for sensitive content before sharing it. Imported changes require review. Check numbers and meaning yourself.
 
+### Hand off a partial review
+
+After approving your first edit, use **Download edits** to save a nested JSON patch while the rest of the queue stays open. It includes only approved values that differ from the original translation, across all filters. Editing an approved line removes it from the patch until you approve it again. Merge the keys by path. Never overwrite a full locale with an edits-only file. For the entire translation, clear the review queue first.
+
 Files are processed in the browser. No AI requests or autosave. You can also download index.html and open locally. English and Korean UI.
 
 Use UTF-8 JSON with string leaves, up to 3 MB per file and 20,000 keys. Checks double-brace placeholders. Export includes only current source string paths. Avoid divergent plural keys or ICU syntax. Diff before deploying.
