@@ -24,6 +24,9 @@
 <aside id="usage" hidden><div class="line"><strong id="question"></strong><button id="allow" class="right"></button><button id="decline"></button></div><p id="notice"></p></aside>
 <div class="files" id="files"></div>
 <div class="actions"><button id="blank"></button><button id="demo"></button><label class="right"><small id="tl"></small> <input id="target" value="ko" maxlength="48"></label></div>
+<details style="margin:12px 0"><summary id="gitHelp" style="cursor:pointer"></summary>
+<p id="gitInfo"></p><code style="overflow-wrap:anywhere">node prepare-review.mjs v1.0 locales/en.json locales/fr.json fr</code>
+<p id="gitTip"></p><button id="gitLoad"></button></details>
 <div id="status" role="status"></div>
 <section><div class="line"><h2 id="heading"></h2><span id="progress" class="meta"></span><input type="search" id="search" class="right"></div>
 <div id="stats"></div><div id="rows"></div><div class="line" id="pager"></div></section>
@@ -137,7 +140,36 @@ function consent(yes){
 $('allow').onclick=()=>consent(true);$('decline').onclick=()=>consent(false);
 $('prefs').onclick=()=>{editing=!editing;privacyUI();if(editing)$('usage').scrollIntoView({block:'center'})};
 if(online)choice=loadChoice();
+$('gitLoad').onclick=()=>{
+ const picker=document.createElement('input');
+ picker.type='file';picker.multiple=true;picker.accept='.json';
+ picker.onchange=async()=>{
+  try{
+   const set=Array.from(picker.files);
+   if(!set.length)return;
+   const old=set.find(f=>f.name==='01-source-old.json');
+   const next=set.find(f=>f.name==='02-source-new.json');
+   const target=set.find(f=>/^[a-zA-Z0-9_-]{1,40}\.translation\.json$/.test(f.name));
+   if(set.length!==3||!old||!next||!target)throw Error(t('준비한 폴더에서 세 파일을 함께 선택하세요.','Select all three files in the prepared folder.'));
+   const ordered=[old,next,target];
+   const data=await Promise.all(ordered.map(async f=>{
+    if(f.size>3000000)throw Error('Max 3 MB');
+    return parse(new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer()))
+   }));
+   if(!confirmLoss())return;
+   sample=false;files=data;names=ordered.map(f=>f.name);
+   $('target').value=target.name.split('.')[0];
+   $('status').textContent='';$('gitLoad').closest('details').open=false;
+   resetWork();progress();
+  }catch(e){$('status').textContent=e.message}
+ };
+ picker.click()
+};
 function render(){
+ text('gitHelp','Git 프로젝트의 파일 3개를 한 번에 열기','Review files from Git in one selection');
+ text('gitInfo','선택 사항입니다. 저장소 루트에서 로컬 도우미 경로, 이전 번역의 기준 커밋, 현재 원문·번역 경로와 언어를 지정하세요.','Optional. Run the local helper from your repository root with the revision last translated, current file paths and target language. Adjust the example below.');
+ text('gitTip','출력된 임시 폴더의 JSON 세 개를 함께 선택하고 검토 후 임시 폴더를 지우세요. 현재 번역의 미커밋 수정도 포함됩니다.','Select all three JSON copies from the printed folder. Current uncommitted translations are included. Remove the temporary folder after review.');
+ text('gitLoad','Git 파일 묶음 열기','Load Git set');
  privacyUI();text('disk','다른 이름으로 저장','Save as…');
  $('disk').hidden=typeof window.showSaveFilePicker!=='function';
  document.documentElement.lang=en?'en':'ko';

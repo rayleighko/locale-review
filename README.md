@@ -8,6 +8,20 @@ A shipping threshold changed from $50 to $80. The translation still says $50. Co
 2. For your project, choose Start over. Load your old source, new source and previous translation. Check the target language.
 3. Edit inline or export a brief for a translation tool you trust. Check for sensitive content before sharing it. Imported changes require review. Check numbers and meaning yourself.
 
+### Prepare a release review from Git
+
+Optional. Use [the Node helper](prepare-review.mjs) with index.html from the same revision. The three standard pickers also work without Node or Git.
+
+From your own Git repository root, substitute the helper path, the last translated commit or tag, the current source and translation paths, and the target language.
+
+    node /path/to/prepare-review.mjs v1.0 locales/en.json locales/fr.json fr
+
+Use forward slashes in repository paths. If the source moved, append its old path as a fifth argument. The helper reads the old source without switching branches and copies the current files including uncommitted edits saved to disk. Open **Review files from Git in one selection**, click **Load Git set** and select all three JSON copies from the printed folder. Check the preview before exporting. Delete the temporary folder when finished. For sensitive files use the regular pickers if your storage policy restricts temporary copies.
+
+Try the included files from this repository root using:
+
+    node prepare-review.mjs HEAD examples/en.current.json examples/ko.previous.json ko examples/en.previous.json
+
 ### Protect work in progress
 
 When a patch changes a draft, compare both versions and check only the lines you want to replace. Unchecked drafts stay intact. Changing the patch resets these choices. Approved keys are outside the import queue.
