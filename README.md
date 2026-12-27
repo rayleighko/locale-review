@@ -18,7 +18,7 @@ After approving your first edit, use **Download edits** to save a nested JSON pa
 
 Files are processed in the browser. No AI requests or autosave. You can also download index.html and open locally. English and Korean UI.
 
-Use UTF-8 JSON with string leaves, up to 3 MB per file and 20,000 keys. Checks double-brace placeholders. Export includes only current source string paths. Avoid divergent plural keys or ICU syntax. Diff before deploying.
+Use UTF-8 JSON with string leaves, up to 3 MB per file and 20,000 keys. Checks double-brace placeholders like `{{name}}` and simple single-brace tokens like `{name}`, including their delimiter style and repetition count. Literal braces may be flagged. Export includes only current source string paths. Avoid divergent plural keys or ICU syntax. Diff before deploying.
 
 The single-language tool is free to use for personal and commercial projects. Your files and translations remain yours. A $19 one-time multi-language edition is under consideration. No payment is being collected.
 

@@ -55,7 +55,14 @@ function parse(s){
 const flat=(obj,p=[],a=[])=>{for(const [k,v] of Object.entries(obj)){let path=[...p,k];if(typeof v==='string')a.push([path,v]);else flat(v,path,a)}return a};
 const get=(obj,p)=>p.reduce((v,k)=>v&&typeof v==='object'&&Object.hasOwn(v,k)?v[k]:undefined,obj);
 function set(obj,p,v){for(let k of p.slice(0,-1)){if(!Object.hasOwn(obj,k))obj[k]={};obj=obj[k]}obj[p.at(-1)]=v}
-function vars(s){return (s.match(/\{\{[^{}]*\}\}/g)||[]).map(v=>v.slice(2,-2).trim()).sort()}
+function vars(s){
+ // Preserve delimiter type and repetitions. This is not a parser for ICU messages.
+ const tokens=[];
+ for(const m of s.matchAll(/(?<!\{)\{\{([^{}]*)\}\}(?!\})|(?<!\{)\{\s*([\p{L}_\d][\p{L}\p{M}\d_.-]*)\s*\}(?!\})/gu)){
+   tokens.push(m[1]===undefined?'{'+m[2]+'}':'{{'+m[1].trim()+'}}')
+ }
+ return tokens.sort()
+}
 const match=(a,b)=>JSON.stringify(vars(a))===JSON.stringify(vars(b));
 function classify(row,v){
  if(!v?.trim())return 1;
@@ -146,7 +153,7 @@ function render(){
  text('handoff','수정과 내보내기','Edit & export');
  text('explain','직접 수정하거나 남은 문장만 AI용 요청으로 저장하세요. AI 사용은 선택 사항입니다. 외부에 붙여넣기 전 민감한 내용을 확인하세요.','Edit inline or export just the pending strings for an AI tool. Check for sensitive text before sharing. No AI call is made here.');
  text('request','AI 요청 만들기','Get AI brief');text('patch','수정안 가져오기','Review patch');text('save',sample?'예제 JSON 저장':'번역 JSON 저장',sample?'Save sample JSON':'Save translation JSON');
- text('foot','문자열로 된 중첩 JSON · 파일당 3MB · {{name}} 변수 검사 · 새 원문에 없는 키는 내보내기에서 제외됩니다. 작업은 창을 닫으면 사라집니다.','Nested string JSON · 3 MB per file · Checks {{name}} tokens · Retired keys are omitted. Closing the tab clears your work.');
+ text('foot','문자열로 된 중첩 JSON · 파일당 3MB · {{name}} 및 {name} 변수 검사 (복합 ICU 제외) · 새 원문에 없는 키는 내보내기에서 제외됩니다. 작업은 창을 닫으면 사라집니다.','Nested string JSON · 3 MB per file · Checks {{name}} and {name} tokens (no ICU parsing) · Retired keys are omitted. Closing the tab clears your work.');
  $('files').replaceChildren();[t('이전 원문','Old source'),t('새 원문','New source'),t('이전 번역','Old translation')].forEach((l,i)=>{let b=btn(l,()=>upload(i));b.dataset.step='0'+(i+1);b.append(node('span',names[i]||t('JSON 선택','Choose JSON')));$('files').append(b)});
  draw()
 }
@@ -186,7 +193,7 @@ function draw(){
  if(ta.value!==get(files[2],r.p))approved.set(r.id,{path:r.p,value:ta.value});
  else approved.delete(r.id);
  dirty=true;draw();if(sample)report('sample');else progress()});
- function valid(){ok.disabled=!ta.value.trim()||!match(r.src,ta.value);hint.textContent=ok.disabled?(vars(r.src).length?t('필수 변수: ','Required: ')+vars(r.src).map(x=>'{{'+x+'}}').join(' '):t('빈 값이나 추가 변수를 확인하세요.','Check empty text or extra tokens.')):''}
+ function valid(){ok.disabled=!ta.value.trim()||!match(r.src,ta.value);hint.textContent=ok.disabled?(vars(r.src).length?t('필수 변수: ','Required: ')+vars(r.src).join(' '):t('빈 값이나 추가 변수를 확인하세요.','Check empty text or extra tokens.')):''}
  ta.oninput=()=>{if(approved.delete(r.id))updateChanges();set(work,r.p,ta.value);draft.add(r.id);done.delete(r.id);dirty=true;$('disk').disabled=$('save').disabled=true;valid()};valid();actions.append(hint);ok.className='right';actions.append(ok);a.append(head,g,actions);rows.append(a)
  }
  $('pager').replaceChildren();if(list.length>15){let prev=btn('←',()=>{page--;draw()}),next=btn('→',()=>{page++;draw()});prev.disabled=!page;next.disabled=(page+1)*15>=list.length;$('pager').append(prev,node('small',(page+1)+' / '+Math.ceil(list.length/15)),next)}
