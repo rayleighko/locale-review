@@ -8,6 +8,10 @@ A shipping threshold changed from $50 to $80. The translation still says $50. Co
 2. For your project, choose Start over. Load your old source, new source and previous translation. Check the target language.
 3. Edit inline or export a brief for a translation tool you trust. Check for sensitive content before sharing it. Imported changes require review. Check numbers and meaning yourself.
 
+### Protect work in progress
+
+When a patch changes a draft, compare both versions and check only the lines you want to replace. Unchecked drafts stay intact. Changing the patch resets these choices. Approved keys are outside the import queue.
+
 ### Hand off a partial review
 
 After approving your first edit, use **Download edits** to save a nested JSON patch while the rest of the queue stays open. It includes only approved values that differ from the original translation, across all filters. Editing an approved line removes it from the patch until you approve it again. Merge the keys by path. Never overwrite a full locale with an edits-only file. For the entire translation, clear the review queue first.

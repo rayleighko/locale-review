@@ -11,6 +11,12 @@
 #usage p{font-size:.92rem;line-height:1.55;margin:4px 0 10px}
 #usage button{font-size:.88rem;padding:7px 12px}
 #usage[hidden],#disk[hidden]{display:none}
+
+#conflicts{max-height:32vh;overflow:auto;overflow-wrap:anywhere}
+#conflicts label{display:block;border-top:1px solid #ccd9d5;padding:.6rem 0;cursor:pointer}
+#conflicts input{width:auto;margin-right:.6rem}
+#conflicts small{display:block;white-space:pre-wrap}
+#modal:has(#conflicts label) #payload{height:5rem;min-height:4rem}
 </style>
 <header><nav><span class="logo">≋</span><b class="brand">Locale Review</b><small>by Oddhatch</small><span class="right meta" id="privacy"></span><button id="lang">English</button></nav></header>
 <main>
@@ -23,7 +29,7 @@
 <div id="stats"></div><div id="rows"></div><div class="line" id="pager"></div></section>
 <section><h2 id="handoff"></h2><p id="explain"></p><div class="actions"><button id="request"></button><button id="patch"></button><button id="changes" disabled></button><button class="right" id="save"></button><button class="primary" id="disk" hidden></button></div><p id="changesHint" hidden></p></section>
 <section><h2 id="ask"></h2><p id="offer"></p><a id="feedback" target="_blank" rel="noopener noreferrer"></a></section><button id="prefs"></button><div class="foot" id="foot"></div>
-<dialog id="modal"><h2 id="mt"></h2><p id="md"></p><textarea id="payload" spellcheck="false" aria-label="JSON"></textarea><div id="err" role="alert"></div><div class="actions"><button id="close"></button><button id="go" class="primary right"></button></div></dialog>
+<dialog id="modal"><h2 id="mt"></h2><p id="md"></p><textarea id="payload" spellcheck="false" aria-label="JSON"></textarea><div id="conflicts"></div><div id="err" role="alert"></div><div class="actions"><button id="close"></button><button id="go" class="primary right"></button></div></dialog>
 </main>
 <script>
 'use strict';
@@ -198,12 +204,41 @@ function handoff(edit){
  text('mt',edit?'수정안 검토':'AI 번역 요청',edit?'Review patch':'AI translation brief');
  text('md',edit?'수정할 키와 번역만 중첩 JSON으로 붙여넣으세요. 적용 후 각 문장을 직접 확인합니다.':'아래 JSON만 원하는 AI에 전달하세요. 결과는 수정안 가져오기에 붙여넣습니다.',edit?'Paste a nested JSON object with the updated strings. You will review each change before export.':'Share this JSON with your chosen AI. Paste its response into Review patch.');
  text('close','닫기','Close');text('go',edit?'검토 목록에 추가':'요청 JSON 저장',edit?'Stage changes':'Save brief');
+ const conflicts=$('conflicts'),choices=new Map();
+ let checked=null;
+ function resetChoices(){
+   choices.clear();checked=null;conflicts.replaceChildren();$('err').textContent='';
+   if(edit)text('go','검토 목록에 추가','Stage changes')
+ }
+ resetChoices();payload.oninput=resetChoices;
  $('go').onclick=()=>{try{
  if(!edit){download('locale-brief.json',payload.value);return}
  const patch=parse(payload.value),updates=flat(patch),allowed=new Map(pending.map(r=>[r.id,r]));
  if(!updates.length)throw Error(t('수정할 항목이 없습니다.','No updates found.'));
  for(let [p,v] of updates){let r=allowed.get(JSON.stringify(p));if(!r||!v.trim()||!match(r.src,v))throw Error(t('대상 키 또는 변수 오류: ','Unexpected key or token mismatch: ')+JSON.stringify(p))}
- for(let [p,v] of updates){set(work,p,v);approved.delete(JSON.stringify(p));done.delete(JSON.stringify(p));draft.add(JSON.stringify(p))}
+ if(checked!==payload.value){
+   resetChoices();
+   for(const [p,v] of updates){
+     const id=JSON.stringify(p),current=get(work,p);
+     if(!draft.has(id)||current===v)continue;
+     const box=document.createElement('input'),label=document.createElement('label');
+     box.type='checkbox';choices.set(id,box);
+     label.append(box,node('b',t('교체 ','Replace ')+id),
+       node('small',t('현재 초안 · ','Current draft · ')+current),
+       node('small',t('새 수정안 · ','Incoming · ')+v));
+     conflicts.append(label)
+   }
+   checked=payload.value;
+   if(choices.size){
+     conflicts.prepend(node('p',t('초안 '+choices.size+'개와 충돌합니다. 체크한 문장만 교체하고 나머지 초안은 유지합니다.','Draft conflicts: '+choices.size+'. Only checked drafts will be replaced. Other drafts stay as written.')));
+     text('go','선택 반영 후 검토','Apply choices and review');
+     conflicts.scrollTop=0;conflicts.querySelector('input').focus();return
+   }
+ }
+ for(let [p,v] of updates){
+   const choice=choices.get(JSON.stringify(p));
+   if(choice&&!choice.checked)continue;
+   set(work,p,v);approved.delete(JSON.stringify(p));done.delete(JSON.stringify(p));draft.add(JSON.stringify(p))}
  dirty=true;page=filter=0;$('search').value='';$('modal').close();draw()
  }catch(e){$('err').textContent=e.message}};
  $('modal').showModal();payload.focus();payload.select()
