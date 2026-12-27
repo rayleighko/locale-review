@@ -1,0 +1,15 @@
+# Locale Review by Oddhatch
+
+[Open the free tool](https://rayleighko.github.io/locale-review/) · [Share feedback](https://github.com/rayleighko/locale-review/issues/new)
+
+A shipping threshold changed from $50 to $80. The translation still says $50. Compare two source versions and check the existing translation before shipping.
+
+1. Try the built-in example. Paste examples/ko.patch.json into Review patch, approve each line and save the reviewed JSON.
+2. For your project, choose Start over. Load your old source, new source and previous translation. Check the target language.
+3. Edit inline or export a brief for a translation tool you trust. Check for sensitive content before sharing it. Imported changes require review. Check numbers and meaning yourself.
+
+Files are processed in the browser. No AI requests, tracking scripts or autosave. You can also download index.html and open locally. English and Korean UI.
+
+Use UTF-8 JSON with string leaves, up to 3 MB per file and 20,000 keys. Checks double-brace placeholders. Export includes only current source string paths. Avoid divergent plural keys or ICU syntax. Diff before deploying.
+
+The single-language tool is free to use for personal and commercial projects. Your files and translations remain yours. A $19 one-time multi-language edition is under consideration. No payment is being collected.

@@ -1,0 +1,11 @@
+{
+  "cart": {
+    "total": "Total: {{amount}}",
+    "shipping": "Free shipping from $80",
+    "pay": "Pay now",
+    "days": "Returns within 14 days"
+  },
+  "account": {
+    "hello": "Hi, {{name}}!"
+  }
+}

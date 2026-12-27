@@ -1,0 +1,10 @@
+{
+  "cart": {
+    "total": "합계: {{amount}}",
+    "shipping": "50달러 이상 무료 배송",
+    "pay": "지금 결제"
+  },
+  "account": {
+    "hello": "안녕하세요, {{user}}님!"
+  }
+}
